@@ -1,4 +1,3 @@
-
 <?php
 // ======================================================
 // Reusable component loader
@@ -291,6 +290,7 @@ function renderButton(
 
             </div>
 
+            <!-- Row 1: PIN + City -->
             <div class="w3-row-padding">
 
                 <?php
@@ -320,7 +320,7 @@ function renderButton(
                 echo '<div class="w3-small w3-text-grey" id="permanent_pin-hint" aria-live="polite"></div>';
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
 
 
                 // Permanent City
@@ -345,9 +345,15 @@ function renderButton(
                 );
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
+                ?>
 
+            </div>
 
+            <!-- Row 2: District + State -->
+            <div class="w3-row-padding">
+
+                <?php
                 // Permanent District
                 ob_start();
                 renderLabel('District', 'permanent_district', true);
@@ -369,7 +375,7 @@ function renderButton(
                 );
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
 
 
                 // Permanent State
@@ -393,7 +399,7 @@ function renderButton(
                 );
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
                 ?>
 
             </div>
@@ -451,6 +457,7 @@ function renderButton(
 
             </div>
 
+            <!-- Row 1: PIN + City -->
             <div class="w3-row-padding">
 
                 <?php
@@ -479,7 +486,7 @@ function renderButton(
                 echo '<div class="w3-small w3-text-grey" id="temporary_pin-hint" aria-live="polite"></div>';
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
 
 
                 // Temporary City
@@ -503,9 +510,15 @@ function renderButton(
                 );
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
+                ?>
 
+            </div>
 
+            <!-- Row 2: District + State -->
+            <div class="w3-row-padding">
+
+                <?php
                 // Temporary District
                 ob_start();
                 renderLabel('District', 'temporary_district', true);
@@ -527,7 +540,7 @@ function renderButton(
                 );
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
 
 
                 // Temporary State
@@ -550,7 +563,7 @@ function renderButton(
                 );
                 $field = ob_get_clean();
 
-                renderGroup($field, 'w3-quarter w3-mobile w3-margin-bottom');
+                renderGroup($field, 'w3-half w3-mobile w3-margin-bottom');
                 ?>
 
             </div>
@@ -661,8 +674,8 @@ function renderButton(
 
             <div class="w3-margin-top">
 
-                <span id="tdsNoLabel"
-                      class="w3-text-green w3-margin-right">
+                <span id="tdsNoLabel" style="font-weight:bold;"
+                      class="w3-text-red w3-padding-right">
                     No
                 </span>
 
@@ -675,8 +688,8 @@ function renderButton(
                         class="w3-button w3-round-xxlarge w3-padding-small w3-grey w3-hover-grey">
                 </button>
 
-                <span id="tdsYesLabel"
-                      class="w3-text-grey w3-margin-left">
+                <span id="tdsYesLabel" style="font-weight:bold;"
+                      class="w3-text-grey w3-padding-left">
                     Yes
                 </span>
 
@@ -755,46 +768,6 @@ function renderButton(
             'h-tax',
             'Tax Information',
             4,
-            $content
-        );
-        ?>
-
-
-        <!-- ==================================================
-             5. CONSENT
-        =================================================== -->
-
-        <?php
-        ob_start();
-        ?>
-
-        <?php
-        renderCheckbox(
-            'consent',
-            'consent',
-            'I confirm these details are correct and agree to their use for registering this profile.',
-            [
-                'data-rule' => 'checked',
-                'data-label' => 'consent',
-                'data-required-msg' => 'Tick the box to give your consent.',
-                'aria-describedby' => 'consent-err',
-                'required' => true
-            ]
-        );
-        ?>
-
-        <span class="w3-text-red" aria-hidden="true">*</span>
-
-        <div class="w3-text-red w3-small w3-hide"
-             id="consent-err"></div>
-
-        <?php
-        $content = ob_get_clean();
-
-        renderSection(
-            'h-consent',
-            'Consent',
-            5,
             $content
         );
         ?>
@@ -906,7 +879,7 @@ function renderButton(
 
 
 <!-- Existing JavaScript - no changes required -->
-<script src="script.js" defer></script>
+<script src="js/profile.js" defer></script>
 
 </body>
 </html>

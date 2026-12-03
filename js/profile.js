@@ -493,7 +493,6 @@
             tdsApplicable: tdsValue.value,
             gstNumber: v("gstNumber"),
             panNumber: v("panNumber"),
-            consent: $("consent").checked
         };
     }
 
