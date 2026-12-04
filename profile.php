@@ -149,7 +149,16 @@ function renderButton(
 
 <body class="w3-light-grey">
 
-<main class="w3-content w3-margin-top w3-margin-bottom w3-padding">
+<?php
+// Reusable application sidebar
+renderComponent('sidebar.php', [
+    'activePage' => 'profile'
+]);
+?>
+
+<main
+    id="pageContent"
+    class="w3-content w3-margin-bottom w3-padding">
 
     <h1 class="w3-xlarge w3-text-dark-grey">Register Profile</h1>
 
@@ -877,8 +886,10 @@ function renderButton(
 
 </div>
 
+<!-- Reusable Sidebar -->
+<script src="js/sidebar.js" defer></script>
 
-<!-- Existing JavaScript - no changes required -->
+<!-- Existing Profile JavaScript -->
 <script src="js/profile.js" defer></script>
 
 </body>
