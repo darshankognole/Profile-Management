@@ -1,4 +1,4 @@
-(function () {
+window.initProfileForm = function () {
     "use strict";
 
     // ==========================================
@@ -278,18 +278,18 @@
     const SPACER = "<span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>";
 
     function setTds(on) {
-        tdsValue.value = on ? "yes" : "no";
-        tdsSwitch.setAttribute("aria-checked", String(on));
-        tdsSwitch.innerHTML = on ? SPACER + KNOB : KNOB + SPACER;
-        tdsSwitch.classList.toggle("w3-green", on);
-        tdsSwitch.classList.toggle("w3-hover-green", on);
-        tdsSwitch.classList.toggle("w3-grey", !on);
-        tdsSwitch.classList.toggle("w3-hover-grey", !on);
-        $("tdsNoLabel").classList.toggle("w3-text-green", !on);
-        $("tdsNoLabel").classList.toggle("w3-text-grey", on);
-        $("tdsYesLabel").classList.toggle("w3-text-green", on);
-        $("tdsYesLabel").classList.toggle("w3-text-grey", !on);
-    }
+    tdsValue.value = on ? "yes" : "no";
+    tdsSwitch.setAttribute("aria-checked", String(on));
+    tdsSwitch.innerHTML = on ? SPACER + KNOB : KNOB + SPACER;
+    tdsSwitch.classList.toggle("w3-green", on);
+    tdsSwitch.classList.toggle("w3-hover-green", on);
+    tdsSwitch.classList.toggle("w3-red", !on);
+    tdsSwitch.classList.toggle("w3-hover-red", !on);
+    $("tdsNoLabel").classList.toggle("w3-text-red", !on);
+    $("tdsNoLabel").classList.toggle("w3-text-grey", on);
+    $("tdsYesLabel").classList.toggle("w3-text-green", on);
+    $("tdsYesLabel").classList.toggle("w3-text-grey", !on);
+}
 
     tdsSwitch.addEventListener("click", () => {
         setTds(tdsSwitch.getAttribute("aria-checked") !== "true");
@@ -645,4 +645,4 @@
     setTds(false);
     setupGroup("mobile");
     setupGroup("email");
-})();
+};
