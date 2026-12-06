@@ -822,27 +822,6 @@ renderComponent('sidebar.php', [
 
     </form>
 
-
-    <!-- ==================================================
-         SUBMITTED PROFILE OUTPUT
-    =================================================== -->
-
-    <section class="w3-white w3-card w3-round-large w3-padding-large w3-margin-bottom w3-hide"
-             id="outputSection"
-             aria-labelledby="outputTitle">
-
-        <h2 id="outputTitle"
-            class="w3-large w3-text-dark-grey w3-border-bottom w3-border-light-grey w3-padding-16 w3-margin-bottom"
-            tabindex="-1">
-
-            <b>Submitted Profile Information</b>
-
-        </h2>
-
-        <div class="w3-responsive" id="profileOutput"></div>
-
-    </section>
-
 </main>
 
 

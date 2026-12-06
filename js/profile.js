@@ -69,7 +69,10 @@
     let dirty = false;
     let submitting = false;
     let rowCounter = 0;
-    const pinRequests = {};
+    const autoFilledAddress = {
+        permanent: { city: "", district: "", state: "" },
+        temporary: { city: "", district: "", state: "" }
+    };
 
     const smooth = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 
@@ -234,14 +237,14 @@
         row.className = "contact-row w3-row-padding w3-margin-bottom";
         row.innerHTML =
             '<div class="w3-col s9 m10">' +
-                '<input id="' + id + '" class="w3-input w3-border w3-round" type="' + g.type + '"' +
-                ' name="' + g.name + '" placeholder="' + g.placeholder + '" maxlength="' + g.maxlength + '"' +
-                ' data-rule="' + key + '" data-group="' + key + '" ' + g.extra +
-                ' aria-describedby="' + id + '-err" required>' +
-                '<div class="w3-text-red w3-small w3-hide" id="' + id + '-err"></div>' +
+            '<input id="' + id + '" class="w3-input w3-border w3-round" type="' + g.type + '"' +
+            ' name="' + g.name + '" placeholder="' + g.placeholder + '" maxlength="' + g.maxlength + '"' +
+            ' data-rule="' + key + '" data-group="' + key + '" ' + g.extra +
+            ' aria-describedby="' + id + '-err" required>' +
+            '<div class="w3-text-red w3-small w3-hide" id="' + id + '-err"></div>' +
             '</div>' +
             '<div class="w3-col s3 m2">' +
-                '<button type="button" class="remove-contact w3-button w3-red w3-round w3-block">Remove</button>' +
+            '<button type="button" class="remove-contact w3-button w3-red w3-round w3-block">Remove</button>' +
             '</div>';
 
         g.container.appendChild(row);
@@ -342,42 +345,130 @@
         syncSame();
     });
 
+    // Postal PIN API sometimes returns legacy/alternate state names.
+    // Convert those names to the exact option values used by the dropdown.
+    function normalizeStateName(value) {
+        return String(value || "")
+            .toLowerCase()
+            .replace(/&/g, "and")
+            .replace(/\bnct\s+of\b/g, "")
+            .replace(/\bnational capital territory of\b/g, "")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
     function matchState(name) {
-        const norm = (s) => s.toLowerCase().replace(/&/g, "and").replace(/\s+/g, " ").trim();
-        return STATES.find((s) => norm(s) === norm(name)) || "";
+        const normalized = normalizeStateName(name);
+        const aliases = {
+            "orissa": "Odisha",
+            "pondicherry": "Puducherry",
+            "nct of delhi": "Delhi",
+            "national capital territory of delhi": "Delhi",
+            "dadra and nagar haveli": "Dadra and Nagar Haveli and Daman and Diu",
+            "daman and diu": "Dadra and Nagar Haveli and Daman and Diu"
+        };
+
+        if (aliases[normalized]) return aliases[normalized];
+        return STATES.find((state) => normalizeStateName(state) === normalized) || "";
+    }
+
+    // Keep one request per address. Abort/invalidate an older lookup whenever
+    // the PIN changes, becomes incomplete, or the form is reset.
+    const pinLookups = {
+        permanent: { controller: null, token: 0, lastPin: "" },
+        temporary: { controller: null, token: 0, lastPin: "" }
+    };
+
+    function cancelPinLookup(prefix, clearHint = true) {
+        const lookup = pinLookups[prefix];
+        lookup.token += 1;
+        lookup.lastPin = "";
+        if (lookup.controller) lookup.controller.abort();
+        lookup.controller = null;
+        if (clearHint) $(prefix + "_pin-hint").textContent = "";
     }
 
     async function lookupPin(prefix) {
-        const pin = $(prefix + "_pin").value.trim();
+        const pinInput = $(prefix + "_pin");
+        const pin = pinInput.value.trim();
         const hint = $(prefix + "_pin-hint");
-        if (!RE.pin.test(pin)) { hint.textContent = ""; return; }
+        const lookup = pinLookups[prefix];
 
-        const token = (pinRequests[prefix] = (pinRequests[prefix] || 0) + 1);
-        hint.textContent = "Looking up PIN code\u2026";
+        if (!RE.pin.test(pin)) {
+            cancelPinLookup(prefix);
+            return;
+        }
+
+        // Do not send the same lookup more than once for the same PIN.
+        if (lookup.lastPin === pin) return;
+
+        if (lookup.controller) lookup.controller.abort();
+        lookup.controller = new AbortController();
+        lookup.lastPin = pin;
+        const token = ++lookup.token;
+        const controller = lookup.controller;
+        hint.textContent = "Looking up PIN code…";
 
         try {
-            const res = await fetch("https://api.postalpincode.in/pincode/" + pin);
-            const data = await res.json();
-            if (token !== pinRequests[prefix]) return;
+            const response = await fetch(
+                "https://api.postalpincode.in/pincode/" + encodeURIComponent(pin),
+                { signal: controller.signal, cache: "no-store" }
+            );
 
-            const offices = data[0] && data[0].Status === "Success" ? data[0].PostOffice : null;
-            if (!offices || !offices.length) {
-                hint.textContent = "PIN code not found. Enter the details manually.";
+            if (!response.ok) throw new Error("PIN service returned HTTP " + response.status);
+            const data = await response.json();
+            if (token !== lookup.token || pinInput.value.trim() !== pin) return;
+
+            const result = Array.isArray(data) ? data[0] : null;
+            const offices = result && result.Status === "Success" && Array.isArray(result.PostOffice)
+                ? result.PostOffice
+                : [];
+
+            if (!offices.length) {
+                hint.textContent = "PIN code not found. Enter the address details manually.";
                 return;
             }
 
-            const office = offices[0];
-            const city = $(prefix + "_city"), district = $(prefix + "_district"), state = $(prefix + "_state");
-            district.value = office.District || district.value;
-            const st = matchState(office.State || "");
-            if (st) state.value = st;
-            if (!city.value.trim()) city.value = office.Block && office.Block !== "NA" ? office.Block : office.Name;
+            // Prefer an office with a usable block; otherwise use the first office.
+            const office = offices.find((item) => item.Block && item.Block !== "NA") || offices[0];
+            const city = $(prefix + "_city");
+            const district = $(prefix + "_district");
+            const state = $(prefix + "_state");
 
-            hint.textContent = "District and state filled from the PIN code. Please check the city.";
-            [city, district, state].forEach((el) => { if (el.dataset.touched) validateField(el); });
+            const matchedState = matchState(office.State);
+            const nextAddress = {
+                city: office.Block && office.Block !== "NA" ? office.Block : (office.Name || ""),
+                district: office.District || "",
+                state: matchedState && Array.from(state.options).some((option) => option.value === matchedState)
+                    ? matchedState
+                    : ""
+            };
+            const previousAuto = autoFilledAddress[prefix];
+
+            // Refresh values previously filled by PIN lookup, but preserve manual edits.
+            [[city, "city"], [district, "district"], [state, "state"]].forEach(([element, key]) => {
+                const currentValue = element.value.trim();
+                const previousValue = previousAuto[key];
+                if (!currentValue || (previousValue && currentValue === previousValue)) {
+                    element.value = nextAddress[key];
+                    previousAuto[key] = nextAddress[key];
+                }
+            });
+
+            [city, district, state].forEach((element) => {
+                if (element.dataset.touched) validateField(element);
+            });
+
+            hint.textContent = "Address details found. Please verify the city and other filled details.";
             if (prefix === "permanent") syncSame();
-        } catch (err) {
-            if (token === pinRequests[prefix]) hint.textContent = "Couldn't look up the PIN code. Enter the details manually.";
+        } catch (error) {
+            if (error.name === "AbortError") return;
+            if (token === lookup.token) {
+                lookup.lastPin = "";
+                hint.textContent = "PIN lookup is unavailable right now. Enter the address details manually.";
+            }
+        } finally {
+            if (token === lookup.token) lookup.controller = null;
         }
     }
 
@@ -395,7 +486,9 @@
             validateField(el);
             if (el.dataset.group) revalidateGroup(el.dataset.group);
         }
-        if (el.id === "permanent_pin" || el.id === "temporary_pin") lookupPin(el.id.split("_")[0]);
+        if (el.id === "permanent_pin" || el.id === "temporary_pin") {
+            lookupPin(el.id.split("_")[0]);
+        }
     });
 
     form.addEventListener("focusout", (e) => {
@@ -499,51 +592,28 @@
     // Replace with a real API call. The server MUST repeat every validation above
     // (client checks are only for convenience) and should use HTTPS, CSRF protection
     // and rate limiting. Never log the payload: it contains personal data.
-    function saveProfile(payload) {
-        return new Promise((resolve) => setTimeout(resolve, 800));
-    }
 
-    function displaySubmittedData(d) {
-        const out = $("profileOutput");
-        out.innerHTML = "";
-        const table = document.createElement("table");
-        table.className = "w3-table-all w3-bordered";
+    async function saveProfile(payload) {
 
-        const rows = [
-            ["Profile Type", capitalize(d.profileType)],
-            ["Profile Name", d.profileName],
-            ["Permanent Address", d.permanentAddress],
-            ["Permanent PIN Code", d.permanentPin],
-            ["Permanent City", d.permanentCity],
-            ["Permanent District", d.permanentDistrict],
-            ["Permanent State", d.permanentState],
-            ["Temporary Address", d.temporaryAddress],
-            ["Temporary PIN Code", d.temporaryPin],
-            ["Temporary City", d.temporaryCity],
-            ["Temporary District", d.temporaryDistrict],
-            ["Temporary State", d.temporaryState],
-            ["Mobile Numbers", d.mobileNumbers.map(maskMobile).join(", ")],
-            ["Email Addresses", d.emailAddresses.join(", ")],
-            ["TDS Applicable", d.tdsApplicable.toUpperCase()],
-            ["GST Number", d.gstNumber || "Not provided"],
-            ["PAN Number", maskPan(d.panNumber)]
-        ];
+        const response = await fetch("save_profile.php", {
+            method: "POST",
 
-        rows.forEach(([label, value]) => {
-            const tr = document.createElement("tr");
-            const th = document.createElement("th");
-            const td = document.createElement("td");
-            th.scope = "row";
-            th.textContent = label;
-            td.textContent = value;
-            tr.append(th, td);
-            table.appendChild(tr);
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(payload)
         });
 
-        out.appendChild(table);
-        show($("outputSection"), true);
-        $("outputTitle").focus();
-        $("outputSection").scrollIntoView({ behavior: smooth, block: "start" });
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to save profile."
+            );
+        }
+
+        return result;
     }
 
     form.addEventListener("submit", async (event) => {
@@ -565,12 +635,14 @@
 
         try {
             const payload = collectData();
-            await saveProfile(payload);
-            displaySubmittedData(payload);
+            const result = await saveProfile(payload);
             dirty = false;
-            showStatus("Profile submitted.", false);
+            showStatus(
+                result.message + " Profile ID: " + result.profileId,
+                false
+            );
         } catch (err) {
-            showStatus("Submission failed. Please try again.", true);
+            showStatus(err.message, true);
         } finally {
             submitting = false;
             submitBtn.disabled = false;
@@ -624,11 +696,13 @@
 
             sameAsPermanent.checked = false;
             lockTemporary(false);
-            $("permanent_pin-hint").textContent = "";
+            cancelPinLookup("permanent");
+            cancelPinLookup("temporary");
+            Object.keys(autoFilledAddress).forEach((prefix) => {
+                autoFilledAddress[prefix] = { city: "", district: "", state: "" };
+            });
 
             show(errorSummary, false);
-            show($("outputSection"), false);
-            $("profileOutput").innerHTML = "";
             $("status").innerHTML = "";
             dirty = false;
         }, 0);
@@ -637,9 +711,26 @@
     // ==========================================
     // 13. INIT
     // ==========================================
-    document.querySelectorAll(".state-select").forEach((select) => {
-        select.innerHTML = '<option value="">Select state</option>' +
-            STATES.map((s) => '<option value="' + s + '">' + s + "</option>").join("");
+    document.querySelectorAll("select.state-select").forEach((select) => {
+        select.replaceChildren();
+
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select state";
+        select.appendChild(placeholder);
+
+        STATES.forEach((stateName) => {
+            const option = document.createElement("option");
+            option.value = stateName;
+            option.textContent = stateName;
+            select.appendChild(option);
+        });
+    });
+
+    // Fail clearly during development if the PHP components do not render
+    // the IDs expected by this script.
+    ["permanent_state", "temporary_state"].forEach((id) => {
+        if (!$(id)) console.error("Profile form is missing the required select element:", id);
     });
 
     setTds(false);
