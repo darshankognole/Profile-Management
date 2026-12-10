@@ -415,8 +415,8 @@
     el.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-  // ==========================================
-  // 10. SUBMIT (client validation -> save_profile.php, which validates again)
+    // ==========================================
+  // 10. SUBMIT
   // ==========================================
   function collectData() {
     const v = (id) => $(id).value.trim();
@@ -434,42 +434,11 @@
     return data;
   }
 
-  async function saveProfile(payload) {
-    const response = await fetch('save_profile.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    let result;
-    try { result = await response.json(); }
-    catch (e) { throw new Error('The server sent an unexpected response. Please try again.'); }
-    if (!response.ok || !result.success) {
-      const err = new Error(result.message || 'Unable to save profile.');
-      err.errors = result.errors || null;
-      throw err;
-    }
-    return result;
-  }
-
-  // Show server-side validation messages on the matching fields.
-  function applyServerErrors(errors) {
-    let first = null;
-    Object.keys(errors).forEach((key) => {
-      let el = $(key);
-      const m = key.match(/^(mobiles|emails)\.(\d+)$/);
-      if (m) {
-        const row = rowsOf(m[1] === 'mobiles' ? 'mobile' : 'email')[Number(m[2])];
-        el = row ? row.querySelector('input') : null;
-      }
-      if (el) { el.dataset.touched = '1'; setError(el, errors[key]); first = first || el; }
-    });
-    if (first) { first.scrollIntoView({ block: 'center', behavior: 'smooth' }); first.focus({ preventScroll: true }); }
-  }
-
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (submitting) return;
 
+    // 1. Check validations
     const controls = Array.from(form.querySelectorAll('[data-rule]'));
     controls.forEach((el) => { el.dataset.touched = '1'; validateField(el); });
     syncPan();
@@ -484,51 +453,29 @@
 
     submitting = true;
     submitBtn.disabled = true;
-    submitBtn.setAttribute('aria-busy', 'true');
-    submitLabel.textContent = 'Saving…';
+    submitLabel.textContent = 'Sending…';
 
     try {
-      const result = await saveProfile(collectData());
-      $('profile_id').value = result.id;     // further saves update this profile instead of inserting again
-      if (window.history && history.replaceState) history.replaceState(null, '', 'profile-form.php?id=' + result.id);
-      window.toast(result.message + ' Profile ID: ' + result.profileId, 'success');
+      // 2. Send to backend
+      const response = await fetch('save_profile.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(collectData())
+      });
+      const result = await response.json();
+
+      // 3. Show the response
+      console.log(result);
+      const out = $('output');
+      out.textContent = JSON.stringify(result.data, null, 2);
+      out.classList.remove('hidden');
+      window.toast(result.message, result.success ? 'success' : 'error');
     } catch (err) {
-      if (err.errors) applyServerErrors(err.errors);
-      window.toast(err.message, 'error');
+      window.toast('Something went wrong: ' + err.message, 'error');
     } finally {
       submitting = false;
       submitBtn.disabled = false;
-      submitBtn.removeAttribute('aria-busy');
       submitLabel.textContent = 'Save profile';
     }
   });
-
-  // ==========================================
-  // 11. RESET
-  // ==========================================
-  form.addEventListener('reset', () => {
-    setTimeout(() => {
-      form.querySelectorAll('[data-rule]').forEach((el) => { delete el.dataset.touched; setError(el, ''); });
-      Object.keys(GROUPS).forEach((key) => {
-        form.querySelectorAll('[data-list="' + key + '"] .row[data-dyn]').forEach((r) => r.remove());
-        refreshGroup(key);
-      });
-      tdsLabel.textContent = tds.checked ? 'Yes' : 'No';
-      panAuto = false;
-      pan.readOnly = false;
-      if (panHint) panHint.textContent = panHintDefault;
-      lockTemporary(same.checked);
-      cancelPinLookup('perm');
-      cancelPinLookup('temp');
-      autoFilled.perm = { city: '', district: '', state: '' };
-      autoFilled.temp = { city: '', district: '', state: '' };
-    }, 0);
-  });
-
-  // ==========================================
-  // 12. INIT
-  // ==========================================
-  refreshGroup('mobile');
-  refreshGroup('email');
-  if (gst.value.trim()) syncPan();     // edit mode: re-apply the GST -> PAN lock
 })();

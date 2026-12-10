@@ -1,3 +1,3 @@
 <?php
-header('Location: profile-list.php');
+header('Location: profile-form.php');
 exit;
