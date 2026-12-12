@@ -6,21 +6,8 @@
 html { scroll-padding-top: 4.5rem; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 
-.dt-container {
-  /* colour variables are "r, g, b" (brand green) — DataTables adds the transparency itself */
-  --dt-row_background-hover: 15, 107, 92;
-  --dt-row_background-stripe: 15, 107, 92;
-  --dt-column-ordering_background: 15, 107, 92;
-  font-size: .875rem;
-}
-.dt-container .dt-input { border-color: #d6d3d1; border-radius: .375rem; }
-.dt-container .dt-input:focus { border-color: var(--brand); outline: 2px solid rgb(15 107 92 / .2); outline-offset: 0; }
-.dt-container .dt-paging .dt-paging-button.current,
-.dt-container .dt-paging .dt-paging-button.current:hover { background: var(--brand); border-color: var(--brand); color: #fff !important; }
-table.dataTable > thead > tr > th { background: #fafaf9; font-size: .75rem; font-weight: 600; color: #57534e; }
-
 /* ---------- DataTables skin ---------- */
-/* .dt-top, .dt-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; font-size: .8125rem; color: var(--muted); }
+.dt-top, .dt-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; font-size: .8125rem; color: var(--muted); }
 .dt-bottom { border-top: 1px solid var(--line); }
 .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter,
 .dataTables_wrapper .dataTables_info, .dataTables_wrapper .dataTables_paginate { margin: 0; padding: 0; color: var(--muted); }
@@ -52,7 +39,7 @@ table.dataTable tbody td.dataTables_empty { padding: 3rem 1rem; text-align: cent
 .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
 .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover { opacity: .4; background: transparent !important; border-color: transparent !important; color: #78716c !important; cursor: default; }
 
-/* Responsive child rows (mobile) 
+/* Responsive child rows (mobile) */
 table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
 table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before { background-color: var(--brand); box-shadow: none; border: 0; top: 50%; margin-top: -9px; }
 table.dataTable > tbody > tr.child ul.dtr-details { display: block; width: 100%; }
@@ -63,4 +50,4 @@ table.dataTable > tbody > tr.child span.dtr-title { font-weight: 500; color: #57
   .dt-top, .dt-bottom { justify-content: center; }
   .dataTables_wrapper .dataTables_filter, .dataTables_wrapper .dataTables_filter label { width: 100%; }
   .dataTables_wrapper .dataTables_filter input { width: 100%; }
-} */
+}

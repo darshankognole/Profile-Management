@@ -1,31 +1,22 @@
 <?php
-// require_once __DIR__ . '/dal/dal_profile.php';
+require_once __DIR__ . '/dal/dal_profile.php';
 
 $editId  = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $profile = [];                       // read by field() in includes/components.php
 $loadError = '';
-// if ($editId > 0) {
-//     try {
-//         $profile = getProfileById($editId) ?? [];
-//         if (!$profile) $loadError = 'That profile was not found. You are creating a new one.';
-//     } catch (Throwable $e) {
-//         error_log('profile-form: ' . $e->getMessage());
-//         $loadError = 'Could not load the profile (database unavailable).';
-//     }
-// }
+if ($editId > 0) {
+    try {
+        $profile = getProfileById($editId) ?? [];
+        if (!$profile) $loadError = 'That profile was not found. You are creating a new one.';
+    } catch (Throwable $e) {
+        error_log('profile-form: ' . $e->getMessage());
+        $loadError = 'Could not load the profile (database unavailable).';
+    }
+}
 if (!$profile) $editId = 0;
 $pageTitle = $editId ? 'Edit Profile' : 'New Profile';
 
-// $states  = PROFILE_STATES;
-$states  = [
-    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa', 'Gujarat',
-    'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh',
-    'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab',
-    'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand',
-    'West Bengal', 'Andaman and Nicobar Islands', 'Chandigarh',
-    'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir', 'Ladakh',
-    'Lakshadweep', 'Puducherry',
-];;
+$states  = PROFILE_STATES;
 $mobiles = $profile['mobiles'] ?? [''];
 $emails  = $profile['emails']  ?? [''];
 if (!$mobiles) $mobiles = [''];
@@ -133,6 +124,4 @@ require __DIR__ . '/includes/header.php';
     </div>
   </div>
 </form>
-
-<pre id="output" class="mx-auto mt-6 max-w-5xl overflow-x-auto rounded-md border border-stone-200 bg-stone-50 p-4 text-xs text-stone-800 hidden"></pre>
 <?php require __DIR__ . '/includes/footer.php'; ?>
