@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/dal/dal_profile.php';
+include '/dal/dal_profile.php';
 
 $pageTitle = 'Profile List';
 $profiles  = [];
