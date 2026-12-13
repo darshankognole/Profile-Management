@@ -1,5 +1,5 @@
 <?php
-include '/dal/dal_profile.php';
+include __DIR__ . '/dal/dal_db.php';
 
 $pageTitle = 'Profile List';
 $profiles  = [];
