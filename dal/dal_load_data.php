@@ -1,31 +1,45 @@
 <?php
-function get_data($Cols, $Table) 
-{	
-	include ('dal_db.php');
-  
-	mysqli_query ($con,"set character_set_results='utf8'");
-	$select=mysqli_query($con,"select " . $Cols . " from " . $Table);
-    //echo 'select '.$Cols.' from '.$Table;
-	//echo "1. ".$Cols;
-	//echo "2. ".$Table."<br>";
-	if(mysqli_num_rows($select) > 0)
-    {
-		return $select;
-	}else{
-		return null;
-	}
+
+require_once __DIR__ . '/dal_db.php';
+
+/**
+ * Fetch records using the existing company helper pattern.
+ *
+ * Example:
+ * get_data("profile_id, profile_name", "tbl_profile WHERE profile_id=1");
+ */
+function get_data($Cols, $Table)
+{
+    static $con = null;
+
+    if ($con === null) {
+        $con = getDBConnection();
+    }
+
+    $query = "SELECT " . $Cols . " FROM " . $Table;
+
+    $result = mysqli_query($con, $query);
+
+    if ($result === false) {
+        error_log('get_data error: ' . mysqli_error($con));
+        throw new RuntimeException('Unable to retrieve data.');
+    }
+
+    return mysqli_num_rows($result) > 0 ? $result : null;
 }
 
-function execute_query_and_retunvalue($column, $table_name_where_condition, $return_val) {
-  include 'dal_db.php';
-  $query = "Select " . $column . " From " . $table_name_where_condition;
-  //return $query . '<br>';
-  mysqli_query($con, "set character_set_results='utf8'");
-  $result = mysqli_query($con, $query);
-  if (mysqli_num_rows($result) > 0) {
-    $row = mysqli_fetch_assoc($result);
-    return $row[$return_val];
-  }
-  mysqli_close($con);
+/**
+ * Return one value using the existing helper pattern.
+ */
+function execute_query_and_retunvalue($column, $table_name_where_condition, $return_val)
+{
+    $records = get_data($column, $table_name_where_condition);
+
+    if (!$records) {
+        return null;
+    }
+
+    $record = mysqli_fetch_assoc($records);
+
+    return $record[$return_val] ?? null;
 }
-?>

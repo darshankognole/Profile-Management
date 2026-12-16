@@ -1,26 +1,27 @@
 <?php
 require_once __DIR__ . '/dal/dal_profile.php';
 
-$editId  = isset($_GET['id']) ? (int)$_GET['id'] : 0;
+// ?profile_id=5 opens edit mode (profile-list.php links here with profile_id)
+$profile_id = isset($_GET['profile_id']) ? (int)$_GET['profile_id'] : 0;
 $profile = [];                       // read by field() in includes/components.php
 $loadError = '';
-if ($editId > 0) {
+if ($profile_id > 0) {
     try {
-        $profile = getProfileById($editId) ?? [];
+        $profile = getProfileById($profile_id) ?? [];
         if (!$profile) $loadError = 'That profile was not found. You are creating a new one.';
     } catch (Throwable $e) {
         error_log('profile-form: ' . $e->getMessage());
         $loadError = 'Could not load the profile (database unavailable).';
     }
 }
-if (!$profile) $editId = 0;
-$pageTitle = $editId ? 'Edit Profile' : 'New Profile';
+if (!$profile) $profile_id = 0;
+$pageTitle = $profile_id ? 'Edit Profile' : 'New Profile';
 
 $states  = PROFILE_STATES;
 $mobiles = $profile['mobiles'] ?? [''];
 $emails  = $profile['emails']  ?? [''];
 if (!$mobiles) $mobiles = [''];
-if (!$emails)  $emails  = [''];
+if (!$emails)  $emails = [''];
 $tdsOn   = !empty($profile['tds']);
 
 $extraFoot = '<script src="js/profile-form.js"></script>';
@@ -32,13 +33,13 @@ require __DIR__ . '/includes/header.php';
 <div class="mx-auto mb-4 max-w-5xl rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert"><?= e($loadError) ?></div>
 <?php endif; ?>
 <form id="profileForm" method="post" action="profile-form.php" novalidate class="mx-auto max-w-5xl">
-  <input type="hidden" id="profile_id" name="profile_id" value="<?= (int)$editId ?>">
+  <input type="hidden" id="profile_id" name="profile_id" value="<?= (int)$profile_id ?>">
   <div class="space-y-5">
 
     <?php sectionOpen('Profile information', 'Who this profile is and how it is classified.'); ?>
       <div class="grid gap-4 sm:grid-cols-2">
         <?php
-        field('Profile type', 'profile_type', ['type' => 'select', 'options' => ['Party', 'Broker']]);
+        field('Profile type', 'profile_type', ['type' => 'select', 'options' => array_values(PROFILE_TYPES)]);
         field('Profile name', 'profile_name', ['rule' => 'name', 'placeholder' => 'Name as per PAN / registration', 'maxlength' => 100]);
         ?>
       </div>

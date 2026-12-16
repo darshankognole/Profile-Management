@@ -1,5 +1,5 @@
 /* Profile form: field validation, PIN auto-fetch, GST -> PAN, same-as-permanent,
-   repeatable mobile / email rows, TDS switch, save via save_profile.php. */
+   repeatable mobile / email rows, TDS switch, save via dal/dal_profile.php (save_profile, JSON response). */
 (function () {
   'use strict';
 
@@ -416,7 +416,7 @@
   });
 
   // ==========================================
-  // 10. SUBMIT (client validation -> save_profile.php, which validates again)
+  // 10. SUBMIT (client validation -> dal/dal_profile.php save_profile, which returns JSON)
   // ==========================================
   function collectData() {
     const v = (id) => $(id).value.trim();
@@ -435,10 +435,16 @@
   }
 
   async function saveProfile(payload) {
-    const response = await fetch('save_profile.php', {
+    // dal_profile.php reads $_POST, so send form fields: arrays go as mobiles[] / emails[]
+    const body = new URLSearchParams();
+    body.append('save_profile', '1');
+    Object.keys(payload).forEach((key) => {
+      if (Array.isArray(payload[key])) payload[key].forEach((item) => body.append(key + '[]', item));
+      else body.append(key, payload[key]);
+    });
+    const response = await fetch('dal/dal_profile.php', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: body
     });
     let result;
     try { result = await response.json(); }
@@ -489,9 +495,9 @@
 
     try {
       const result = await saveProfile(collectData());
-      $('profile_id').value = result.id;     // further saves update this profile instead of inserting again
-      if (window.history && history.replaceState) history.replaceState(null, '', 'profile-form.php?id=' + result.id);
-      window.toast(result.message + ' Profile ID: ' + result.profileId, 'success');
+      $('profile_id').value = result.profile_id;     // further saves update this profile instead of inserting again
+      if (window.history && history.replaceState) history.replaceState(null, '', 'profile-form.php?profile_id=' + result.profile_id);
+      window.toast(result.message + ' Profile ID: ' + result.profile_id, 'success');
     } catch (err) {
       if (err.errors) applyServerErrors(err.errors);
       window.toast(err.message, 'error');
