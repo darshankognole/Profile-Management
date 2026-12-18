@@ -268,6 +268,9 @@ $(function () {
 
     let pendingProfileId = null;
 
+    // DELETE PROFILE: keeps the clicked delete button so its table row can be removed after a successful delete
+    let pendingDeleteButton = null;
+
     if (!dialog || !dialogName) {
         return;
     }
@@ -280,6 +283,9 @@ $(function () {
     $('#profileTable tbody').on('click', '[data-delete-profile-id]', function () {
         pendingProfileId = this.dataset.deleteProfileId;
 
+        // DELETE PROFILE: remember which button was clicked
+        pendingDeleteButton = this;
+
         dialogName.textContent = this.dataset.profileName || 'this profile';
 
         if (!dialog.open) {
@@ -287,23 +293,70 @@ $(function () {
         }
     });
 
+    // ===================== DELETE PROFILE: START (new code) =====================
+
+    // DELETE PROFILE: shows a message using the project toast, falls back to alert
+    function showDeleteMessage(message, type) {
+        if (typeof window.toast === 'function') {
+            window.toast(message, type);
+        } else {
+            alert(message);
+        }
+    }
+
+    // DELETE PROFILE: sends the delete request to the dal file and removes the row when the server confirms
+    function deleteProfile(profileId, deleteButton) {
+        const deleteData = new FormData();
+
+        deleteData.append('profile', '1');
+        deleteData.append('profile_action', 'delete');   // DELETE PROFILE: tells the server to use mode 3
+        deleteData.append('profile_id', profileId);
+
+        showLoader('Deleting profile...');
+
+        fetch('dal/dal_profile.php', {
+            method: 'POST',
+            body: deleteData
+        })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (result) {
+                if (!result.success) {
+                    showDeleteMessage(result.message || 'Unable to delete profile.', 'error');
+                    return;
+                }
+
+                // A button inside a responsive child row belongs to the row just above it.
+                let profileRow = $(deleteButton).closest('tr');
+
+                if (profileRow.hasClass('child')) {
+                    profileRow = profileRow.prev();
+                }
+
+                // draw(false) keeps the current page; the 'draw' event above also refreshes card view.
+                table.row(profileRow).remove().draw(false);
+
+                showDeleteMessage(result.message || 'Profile deleted.', 'success');
+            })
+            .catch(function () {
+                showDeleteMessage('Unable to delete profile.', 'error');
+            })
+            .finally(function () {
+                hideLoader();
+            });
+    }
+
+    // ===================== DELETE PROFILE: END =====================
+
     dialog.addEventListener('close', function () {
         if (dialog.returnValue === 'confirm' && pendingProfileId) {
-            /*
-             * Database deletion is not connected yet.
-             * Do not remove the row or show a success message here.
-             */
-            if (typeof window.toast === 'function') {
-                window.toast(
-                    'Delete endpoint is not connected yet.',
-                    'info'
-                );
-            } else {
-                alert('Delete endpoint is not connected yet.');
-            }
+            // DELETE PROFILE: replaced the "endpoint not connected" placeholder with the real delete call
+            deleteProfile(pendingProfileId, pendingDeleteButton);
         }
 
         pendingProfileId = null;
+        pendingDeleteButton = null;
         dialog.returnValue = '';
     });
 });

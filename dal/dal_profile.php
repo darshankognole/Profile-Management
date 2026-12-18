@@ -358,55 +358,225 @@ if (isset($_POST['get_profiles'])) {
 
 // ===================== END OF LIST SECTION =====================
 
-if (isset($_POST['save_profile'])) {
+// if (isset($_POST['save_profile'])) {
+// 	header('Content-Type: application/json; charset=utf-8');
+// 	if (session_status() === PHP_SESSION_NONE) {
+// 		session_start();
+// 	}
+// 	try {
+// 		$con = getDBConnection();
+// 		$profile_id = (int)($_POST['profile_id'] ?? 0);
+// 		$mode = 1;
+// 		if ($profile_id != 0) {
+// 			$mode = 2;
+// 		}
+
+// 		// form sends the label (Party / Broker), the profile sp needs p_profile_type_id from PROFILE_TYPES
+// 		$profile_type_id = array_search($_POST['profile_type'] ?? '', PROFILE_TYPES, true);
+// 		if ($profile_type_id === false) {
+// 			echo json_encode(array('success' => false, 'message' => 'Select a valid profile type.'));
+// 			mysqli_close($con);
+// 			exit;
+// 		}
+
+// 		// values are escaped because they are typed by the user
+// 		$profile_name  = mysqli_real_escape_string($con, $_POST['profile_name']  ?? '');
+// 		$perm_address  = mysqli_real_escape_string($con, $_POST['perm_address']  ?? '');
+// 		$perm_pin      = mysqli_real_escape_string($con, $_POST['perm_pin']      ?? '');
+// 		$perm_city     = mysqli_real_escape_string($con, $_POST['perm_city']     ?? '');
+// 		$perm_district = mysqli_real_escape_string($con, $_POST['perm_district'] ?? '');
+// 		$perm_state    = mysqli_real_escape_string($con, $_POST['perm_state']    ?? '');
+// 		$temp_address  = mysqli_real_escape_string($con, $_POST['temp_address']  ?? '');
+// 		$temp_pin      = mysqli_real_escape_string($con, $_POST['temp_pin']      ?? '');
+// 		$temp_city     = mysqli_real_escape_string($con, $_POST['temp_city']     ?? '');
+// 		$temp_district = mysqli_real_escape_string($con, $_POST['temp_district'] ?? '');
+// 		$temp_state    = mysqli_real_escape_string($con, $_POST['temp_state']    ?? '');
+// 		$pan           = mysqli_real_escape_string($con, $_POST['pan']           ?? '');
+// 		$gst           = mysqli_real_escape_string($con, $_POST['gst']           ?? '');
+// 		$tds           = (isset($_POST['tds']) && ($_POST['tds'] === 'true' || $_POST['tds'] === '1')) ? 1 : 0;
+
+// 		// not part of the form: new profile starts with 0 / 0 / active, an edit keeps what is already stored
+// 		$opening_balance = 0;
+// 		$closing_balance = 0;
+// 		$is_active = 1;
+// 		if ($mode == 2) {
+// 			$existing_profile_result = get_data("opening_balance,closing_balance,is_active", "tbl_profile where profile_id=" . $profile_id);
+// 			if (isset($existing_profile_result)) {
+// 				$existing_profile = mysqli_fetch_assoc($existing_profile_result);
+// 				$opening_balance = (float)$existing_profile['opening_balance'];
+// 				$closing_balance = (float)$existing_profile['closing_balance'];
+// 				$is_active = (int)$existing_profile['is_active'];
+// 			}
+// 		}
+
+// 		// financial year and logged in user (session keys: confirm with your login code)
+// 		$yid = (int)($_SESSION['yid'] ?? 0);
+// 		$add_user_id = (int)($_SESSION['user_id'] ?? 0);
+// 		$add_user_date = date('Y-m-d H:i:s');
+
+// 		$mobile_list = (isset($_POST['mobiles']) && is_array($_POST['mobiles'])) ? array_values(array_filter(array_map('trim', $_POST['mobiles']), 'strlen')) : array();
+// 		$email_list  = (isset($_POST['emails'])  && is_array($_POST['emails']))  ? array_values(array_filter(array_map('trim', $_POST['emails']), 'strlen'))  : array();
+
+// 		// echo "set @p_profile_id =" . $profile_id . "; call profile(@p_profile_id,$profile_type_id,'$profile_name','$perm_address','$perm_pin','$perm_city','$perm_district','$perm_state','$temp_address','$temp_pin','$temp_city','$temp_district','$temp_state','$gst','$pan',$tds,$opening_balance,$closing_balance,$is_active,$yid,$add_user_id,'$add_user_date',$mode); select @p_profile_id;";
+
+// 		mysqli_query($con, "set @p_profile_id =" . $profile_id);
+// 		$save_profile_result = mysqli_query($con, "call profile(@p_profile_id,$profile_type_id,'$profile_name','$perm_address','$perm_pin','$perm_city','$perm_district','$perm_state','$temp_address','$temp_pin','$temp_city','$temp_district','$temp_state','$gst','$pan',$tds,$opening_balance,$closing_balance,$is_active,$yid,$add_user_id,'$add_user_date',$mode)");
+// 		if ($save_profile_result === false) {
+// 			throw new Exception('profile failed: ' . mysqli_error($con));
+// 		}
+// 		clearCallResults($con);
+// 		$profile_id_result = mysqli_query($con, "SELECT @p_profile_id");
+// 		$profile_id_row = mysqli_fetch_assoc($profile_id_result);
+// 		$saved_profile_id = (int)$profile_id_row['@p_profile_id'];
+// 		if ($saved_profile_id == 0) {
+// 			throw new Exception('profile sp did not return a profile_id');
+// 		}
+
+// 		// contacts of the profile go to profile_pert (second table)
+// 		saveProfileContacts($con, $saved_profile_id, 'mobile', $mobile_list, $yid, $add_user_id, $add_user_date);
+// 		saveProfileContacts($con, $saved_profile_id, 'email', $email_list, $yid, $add_user_id, $add_user_date);
+
+// 		echo json_encode(array(
+// 			'success'    => true,
+// 			'profile_id' => $saved_profile_id,
+// 			'message'    => ($mode == 1) ? 'Profile created.' : 'Profile updated.'
+// 		));
+// 	} catch (Throwable $e) {
+// 		error_log('save_profile: ' . $e->getMessage());
+// 		http_response_code(500);
+// 		echo json_encode(array('success' => false, 'message' => 'Unable to save profile.'));
+// 	}
+// 	if (isset($con)) {
+// 		mysqli_close($con);
+// 	}
+// }
+
+// // ===================== DELETE PROFILE: START (new code) =====================
+
+// // DELETE PROFILE: deletes one profile together with all of its contacts (mobiles + emails)
+// // order: contacts (child, profile_pert sp mode 3) first, then the profile (profile sp mode 3), all in one transaction
+// if (isset($_POST['delete_profile'])) {
+// 	header('Content-Type: application/json; charset=utf-8');
+// 	if (session_status() === PHP_SESSION_NONE) {
+// 		session_start();
+// 	}
+
+// 	// DELETE PROFILE: same mode number the contact delete already uses in saveProfileContacts()
+// 	$delete_mode = 3;
+// 	$is_transaction_started = false;
+
+// 	try {
+// 		$con = getDBConnection();
+// 		$profile_id = (int)($_POST['profile_id'] ?? 0);
+
+// 		if ($profile_id <= 0) {
+// 			echo json_encode(array('success' => false, 'message' => 'Invalid profile.'));
+// 			mysqli_close($con);
+// 			exit;
+// 		}
+
+// 		// DELETE PROFILE: the profile sp needs every parameter, so read the stored values first
+// 		$existing_profile_columns = "profile_type_id, profile_name,
+// 			coalesce(profile_address,'') as perm_address, coalesce(pin_code,'') as perm_pin, coalesce(city,'') as perm_city,
+// 			coalesce(district,'') as perm_district, coalesce(state,'') as perm_state,
+// 			coalesce(temp_profile_address,'') as temp_address, coalesce(temp_pin_code,'') as temp_pin, coalesce(temp_city,'') as temp_city,
+// 			coalesce(temp_district,'') as temp_district, coalesce(temp_state,'') as temp_state,
+// 			coalesce(gstin,'') as gst, coalesce(pan,'') as pan, is_tds_applicable as tds,
+// 			opening_balance, closing_balance, is_active";
+// 		$existing_profile_result = get_data($existing_profile_columns, "tbl_profile where profile_id=" . $profile_id);
+
+// 		if (!isset($existing_profile_result)) {
+// 			echo json_encode(array('success' => false, 'message' => 'Profile not found.'));
+// 			mysqli_close($con);
+// 			exit;
+// 		}
+
+// 		$existing_profile = mysqli_fetch_assoc($existing_profile_result);
+
+// 		$profile_type_id = (int)$existing_profile['profile_type_id'];
+// 		$profile_name    = mysqli_real_escape_string($con, $existing_profile['profile_name']);
+// 		$perm_address    = mysqli_real_escape_string($con, $existing_profile['perm_address']);
+// 		$perm_pin        = mysqli_real_escape_string($con, $existing_profile['perm_pin']);
+// 		$perm_city       = mysqli_real_escape_string($con, $existing_profile['perm_city']);
+// 		$perm_district   = mysqli_real_escape_string($con, $existing_profile['perm_district']);
+// 		$perm_state      = mysqli_real_escape_string($con, $existing_profile['perm_state']);
+// 		$temp_address    = mysqli_real_escape_string($con, $existing_profile['temp_address']);
+// 		$temp_pin        = mysqli_real_escape_string($con, $existing_profile['temp_pin']);
+// 		$temp_city       = mysqli_real_escape_string($con, $existing_profile['temp_city']);
+// 		$temp_district   = mysqli_real_escape_string($con, $existing_profile['temp_district']);
+// 		$temp_state      = mysqli_real_escape_string($con, $existing_profile['temp_state']);
+// 		$gst             = mysqli_real_escape_string($con, $existing_profile['gst']);
+// 		$pan             = mysqli_real_escape_string($con, $existing_profile['pan']);
+// 		$tds             = ((int)$existing_profile['tds'] === 1) ? 1 : 0;
+// 		$opening_balance = (float)$existing_profile['opening_balance'];
+// 		$closing_balance = (float)$existing_profile['closing_balance'];
+// 		$is_active       = (int)$existing_profile['is_active'];
+
+// 		// financial year and logged in user (same session keys as save_profile)
+// 		$yid = (int)($_SESSION['yid'] ?? 0);
+// 		$add_user_id = (int)($_SESSION['user_id'] ?? 0);
+// 		$add_user_date = date('Y-m-d H:i:s');
+
+// 		// DELETE PROFILE: contacts and profile are removed together or not at all
+// 		mysqli_begin_transaction($con);
+// 		$is_transaction_started = true;
+
+// 		// DELETE PROFILE: empty contact list => saveProfileContacts() deletes every existing contact (mode 3)
+// 		saveProfileContacts($con, $profile_id, 'mobile', array(), $yid, $add_user_id, $add_user_date);
+// 		saveProfileContacts($con, $profile_id, 'email', array(), $yid, $add_user_id, $add_user_date);
+
+// 		// DELETE PROFILE: delete the profile row itself through the profile sp (mode 3)
+// 		mysqli_query($con, "set @p_profile_id =" . $profile_id);
+// 		$delete_profile_result = mysqli_query($con, "call profile(@p_profile_id,$profile_type_id,'$profile_name','$perm_address','$perm_pin','$perm_city','$perm_district','$perm_state','$temp_address','$temp_pin','$temp_city','$temp_district','$temp_state','$gst','$pan',$tds,$opening_balance,$closing_balance,$is_active,$yid,$add_user_id,'$add_user_date',$delete_mode)");
+// 		if ($delete_profile_result === false) {
+// 			throw new Exception('profile delete failed: ' . mysqli_error($con));
+// 		}
+// 		clearCallResults($con);
+
+// 		mysqli_commit($con);
+// 		$is_transaction_started = false;
+
+// 		echo json_encode(array(
+// 			'success'    => true,
+// 			'profile_id' => $profile_id,
+// 			'message'    => 'Profile deleted.'
+// 		));
+// 	} catch (Throwable $e) {
+// 		if (isset($con) && $is_transaction_started) {
+// 			mysqli_rollback($con);
+// 		}
+// 		error_log('delete_profile: ' . $e->getMessage());
+// 		http_response_code(500);
+// 		echo json_encode(array('success' => false, 'message' => 'Unable to delete profile.'));
+// 	}
+// 	if (isset($con)) {
+// 		mysqli_close($con);
+// 	}
+// }
+
+// // ===================== DELETE PROFILE: END =====================
+
+// ===================== PROFILE (INSERT / UPDATE / DELETE): START =====================
+
+// one endpoint for all three operations, mode decides what happens:
+// 1 = insert (profile_id is 0), 2 = update (profile_id > 0), 3 = delete (profile_id > 0 and profile_action = delete)
+if (isset($_POST['profile'])) {
 	header('Content-Type: application/json; charset=utf-8');
 	if (session_status() === PHP_SESSION_NONE) {
 		session_start();
 	}
+	$is_transaction_started = false;
 	try {
 		$con = getDBConnection();
 		$profile_id = (int)($_POST['profile_id'] ?? 0);
+
+		// the server decides the mode, the browser never sends a mode number
 		$mode = 1;
 		if ($profile_id != 0) {
 			$mode = 2;
 		}
-
-		// form sends the label (Party / Broker), the profile sp needs p_profile_type_id from PROFILE_TYPES
-		$profile_type_id = array_search($_POST['profile_type'] ?? '', PROFILE_TYPES, true);
-		if ($profile_type_id === false) {
-			echo json_encode(array('success' => false, 'message' => 'Select a valid profile type.'));
-			mysqli_close($con);
-			exit;
-		}
-
-		// values are escaped because they are typed by the user
-		$profile_name  = mysqli_real_escape_string($con, $_POST['profile_name']  ?? '');
-		$perm_address  = mysqli_real_escape_string($con, $_POST['perm_address']  ?? '');
-		$perm_pin      = mysqli_real_escape_string($con, $_POST['perm_pin']      ?? '');
-		$perm_city     = mysqli_real_escape_string($con, $_POST['perm_city']     ?? '');
-		$perm_district = mysqli_real_escape_string($con, $_POST['perm_district'] ?? '');
-		$perm_state    = mysqli_real_escape_string($con, $_POST['perm_state']    ?? '');
-		$temp_address  = mysqli_real_escape_string($con, $_POST['temp_address']  ?? '');
-		$temp_pin      = mysqli_real_escape_string($con, $_POST['temp_pin']      ?? '');
-		$temp_city     = mysqli_real_escape_string($con, $_POST['temp_city']     ?? '');
-		$temp_district = mysqli_real_escape_string($con, $_POST['temp_district'] ?? '');
-		$temp_state    = mysqli_real_escape_string($con, $_POST['temp_state']    ?? '');
-		$pan           = mysqli_real_escape_string($con, $_POST['pan']           ?? '');
-		$gst           = mysqli_real_escape_string($con, $_POST['gst']           ?? '');
-		$tds           = (isset($_POST['tds']) && ($_POST['tds'] === 'true' || $_POST['tds'] === '1')) ? 1 : 0;
-
-		// not part of the form: new profile starts with 0 / 0 / active, an edit keeps what is already stored
-		$opening_balance = 0;
-		$closing_balance = 0;
-		$is_active = 1;
-		if ($mode == 2) {
-			$existing_profile_result = get_data("opening_balance,closing_balance,is_active", "tbl_profile where profile_id=" . $profile_id);
-			if (isset($existing_profile_result)) {
-				$existing_profile = mysqli_fetch_assoc($existing_profile_result);
-				$opening_balance = (float)$existing_profile['opening_balance'];
-				$closing_balance = (float)$existing_profile['closing_balance'];
-				$is_active = (int)$existing_profile['is_active'];
-			}
+		if ($profile_id > 0 && ($_POST['profile_action'] ?? '') === 'delete') {
+			$mode = 3;
 		}
 
 		// financial year and logged in user (session keys: confirm with your login code)
@@ -414,35 +584,118 @@ if (isset($_POST['save_profile'])) {
 		$add_user_id = (int)($_SESSION['user_id'] ?? 0);
 		$add_user_date = date('Y-m-d H:i:s');
 
-		$mobile_list = (isset($_POST['mobiles']) && is_array($_POST['mobiles'])) ? array_values(array_filter(array_map('trim', $_POST['mobiles']), 'strlen')) : array();
-		$email_list  = (isset($_POST['emails'])  && is_array($_POST['emails']))  ? array_values(array_filter(array_map('trim', $_POST['emails']), 'strlen'))  : array();
+		// defaults: used as blank placeholders for delete, replaced below for insert / update
+		$profile_type_id = 0;
+		$profile_name = $perm_address = $perm_pin = $perm_city = $perm_district = $perm_state = '';
+		$temp_address = $temp_pin = $temp_city = $temp_district = $temp_state = '';
+		$pan = $gst = '';
+		$tds = 0;
+		$opening_balance = 0;
+		$closing_balance = 0;
+		$is_active = 0;
+		$mobile_list = array();
+		$email_list = array();
 
-		// echo "set @p_profile_id =" . $profile_id . "; call profile(@p_profile_id,$profile_type_id,'$profile_name','$perm_address','$perm_pin','$perm_city','$perm_district','$perm_state','$temp_address','$temp_pin','$temp_city','$temp_district','$temp_state','$gst','$pan',$tds,$opening_balance,$closing_balance,$is_active,$yid,$add_user_id,'$add_user_date',$mode); select @p_profile_id;";
+		if ($mode == 3) {
+			// DELETE: profile must exist (existing helper from dal_load_data.php)
+			$existing_profile_id = execute_query_and_retunvalue("profile_id", "tbl_profile where profile_id=" . $profile_id, "profile_id");
+			if ($existing_profile_id === null) {
+				echo json_encode(array('success' => false, 'message' => 'Profile not found.'));
+				mysqli_close($con);
+				exit;
+			}
+		} else {
+			// INSERT / UPDATE: form sends the label (Party / Broker), the profile sp needs p_profile_type_id from PROFILE_TYPES
+			$profile_type_id = array_search($_POST['profile_type'] ?? '', PROFILE_TYPES, true);
+			if ($profile_type_id === false) {
+				echo json_encode(array('success' => false, 'message' => 'Select a valid profile type.'));
+				mysqli_close($con);
+				exit;
+			}
 
-		mysqli_query($con, "set @p_profile_id =" . $profile_id);
-		$save_profile_result = mysqli_query($con, "call profile(@p_profile_id,$profile_type_id,'$profile_name','$perm_address','$perm_pin','$perm_city','$perm_district','$perm_state','$temp_address','$temp_pin','$temp_city','$temp_district','$temp_state','$gst','$pan',$tds,$opening_balance,$closing_balance,$is_active,$yid,$add_user_id,'$add_user_date',$mode)");
-		if ($save_profile_result === false) {
-			throw new Exception('profile failed: ' . mysqli_error($con));
+			// values are escaped because they are typed by the user
+			$profile_name  = mysqli_real_escape_string($con, $_POST['profile_name']  ?? '');
+			$perm_address  = mysqli_real_escape_string($con, $_POST['perm_address']  ?? '');
+			$perm_pin      = mysqli_real_escape_string($con, $_POST['perm_pin']      ?? '');
+			$perm_city     = mysqli_real_escape_string($con, $_POST['perm_city']     ?? '');
+			$perm_district = mysqli_real_escape_string($con, $_POST['perm_district'] ?? '');
+			$perm_state    = mysqli_real_escape_string($con, $_POST['perm_state']    ?? '');
+			$temp_address  = mysqli_real_escape_string($con, $_POST['temp_address']  ?? '');
+			$temp_pin      = mysqli_real_escape_string($con, $_POST['temp_pin']      ?? '');
+			$temp_city     = mysqli_real_escape_string($con, $_POST['temp_city']     ?? '');
+			$temp_district = mysqli_real_escape_string($con, $_POST['temp_district'] ?? '');
+			$temp_state    = mysqli_real_escape_string($con, $_POST['temp_state']    ?? '');
+			$pan           = mysqli_real_escape_string($con, $_POST['pan']           ?? '');
+			$gst           = mysqli_real_escape_string($con, $_POST['gst']           ?? '');
+			$tds           = (isset($_POST['tds']) && ($_POST['tds'] === 'true' || $_POST['tds'] === '1')) ? 1 : 0;
+
+			// not part of the form: new profile starts with 0 / 0 / active, an edit keeps what is already stored
+			$is_active = 1;
+			if ($mode == 2) {
+				$existing_profile_result = get_data("opening_balance,closing_balance,is_active", "tbl_profile where profile_id=" . $profile_id);
+				if (isset($existing_profile_result)) {
+					$existing_profile = mysqli_fetch_assoc($existing_profile_result);
+					$opening_balance = (float)$existing_profile['opening_balance'];
+					$closing_balance = (float)$existing_profile['closing_balance'];
+					$is_active = (int)$existing_profile['is_active'];
+				}
+			}
+
+			$mobile_list = (isset($_POST['mobiles']) && is_array($_POST['mobiles'])) ? array_values(array_filter(array_map('trim', $_POST['mobiles']), 'strlen')) : array();
+			$email_list  = (isset($_POST['emails'])  && is_array($_POST['emails']))  ? array_values(array_filter(array_map('trim', $_POST['emails']), 'strlen'))  : array();
 		}
-		clearCallResults($con);
-		$profile_id_result = mysqli_query($con, "SELECT @p_profile_id");
-		$profile_id_row = mysqli_fetch_assoc($profile_id_result);
-		$saved_profile_id = (int)$profile_id_row['@p_profile_id'];
-		if ($saved_profile_id == 0) {
-			throw new Exception('profile sp did not return a profile_id');
+
+		// the same call text is used for all three modes
+		$profile_call = "call profile(@p_profile_id,$profile_type_id,'$profile_name','$perm_address','$perm_pin','$perm_city','$perm_district','$perm_state','$temp_address','$temp_pin','$temp_city','$temp_district','$temp_state','$gst','$pan',$tds,$opening_balance,$closing_balance,$is_active,$yid,$add_user_id,'$add_user_date',$mode)";
+
+		mysqli_begin_transaction($con);
+		$is_transaction_started = true;
+
+		if ($mode == 3) {
+			// DELETE: child rows first (empty lists => every contact goes to profile_pert sp with mode 3), then the profile
+			saveProfileContacts($con, $profile_id, 'mobile', $mobile_list, $yid, $add_user_id, $add_user_date);
+			saveProfileContacts($con, $profile_id, 'email', $email_list, $yid, $add_user_id, $add_user_date);
+
+			mysqli_query($con, "set @p_profile_id =" . $profile_id);
+			$save_profile_result = mysqli_query($con, $profile_call);
+			if ($save_profile_result === false) {
+				throw new Exception('profile failed: ' . mysqli_error($con));
+			}
+			clearCallResults($con);
+			$saved_profile_id = $profile_id;
+		} else {
+			// INSERT / UPDATE: profile first (gives the profile_id), then its contacts
+			mysqli_query($con, "set @p_profile_id =" . $profile_id);
+			$save_profile_result = mysqli_query($con, $profile_call);
+			if ($save_profile_result === false) {
+				throw new Exception('profile failed: ' . mysqli_error($con));
+			}
+			clearCallResults($con);
+			$profile_id_result = mysqli_query($con, "SELECT @p_profile_id");
+			$profile_id_row = mysqli_fetch_assoc($profile_id_result);
+			$saved_profile_id = (int)$profile_id_row['@p_profile_id'];
+			if ($saved_profile_id == 0) {
+				throw new Exception('profile sp did not return a profile_id');
+			}
+
+			saveProfileContacts($con, $saved_profile_id, 'mobile', $mobile_list, $yid, $add_user_id, $add_user_date);
+			saveProfileContacts($con, $saved_profile_id, 'email', $email_list, $yid, $add_user_id, $add_user_date);
 		}
 
-		// contacts of the profile go to profile_pert (second table)
-		saveProfileContacts($con, $saved_profile_id, 'mobile', $mobile_list, $yid, $add_user_id, $add_user_date);
-		saveProfileContacts($con, $saved_profile_id, 'email', $email_list, $yid, $add_user_id, $add_user_date);
+		mysqli_commit($con);
+		$is_transaction_started = false;
 
+		$profile_messages = array(1 => 'Profile created.', 2 => 'Profile updated.', 3 => 'Profile deleted.');
 		echo json_encode(array(
 			'success'    => true,
 			'profile_id' => $saved_profile_id,
-			'message'    => ($mode == 1) ? 'Profile created.' : 'Profile updated.'
+			'message'    => $profile_messages[$mode]
 		));
 	} catch (Throwable $e) {
-		error_log('save_profile: ' . $e->getMessage());
+		if (isset($con) && $is_transaction_started) {
+			mysqli_rollback($con);
+		}
+		error_log('profile: ' . $e->getMessage());
 		http_response_code(500);
 		echo json_encode(array('success' => false, 'message' => 'Unable to save profile.'));
 	}
@@ -450,3 +703,5 @@ if (isset($_POST['save_profile'])) {
 		mysqli_close($con);
 	}
 }
+
+// ===================== PROFILE (INSERT / UPDATE / DELETE): END =====================

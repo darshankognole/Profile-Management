@@ -1,6 +1,6 @@
 <?php
 /**
- * save_profile.php — endpoint for js/profile-form.js (fetch POST, JSON body).
+ * profile.php — endpoint for js/profile-form.js (fetch POST, JSON body).
  * Replies JSON: { success, message, id, profileId } or { success:false, message, errors }.
  * Client validation is only a convenience; this file re-validates everything.
  * TODO before going live: CSRF token, login check, HTTPS.

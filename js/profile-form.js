@@ -1,5 +1,5 @@
 /* Profile form: field validation, PIN auto-fetch, GST -> PAN, same-as-permanent,
-   repeatable mobile / email rows, TDS switch, save via dal/dal_profile.php (save_profile, JSON response). */
+   repeatable mobile / email rows, TDS switch, save via dal/dal_profile.php (profile, JSON response). */
 (function () {
   'use strict';
 
@@ -416,7 +416,7 @@
   });
 
   // ==========================================
-  // 10. SUBMIT (client validation -> dal/dal_profile.php save_profile, which returns JSON)
+  // 10. SUBMIT (client validation -> dal/dal_profile.php profile, which returns JSON)
   // ==========================================
   function collectData() {
     const v = (id) => $(id).value.trim();
@@ -437,7 +437,7 @@
   async function saveProfile(payload) {
     // dal_profile.php reads $_POST, so send form fields: arrays go as mobiles[] / emails[]
     const body = new URLSearchParams();
-    body.append('save_profile', '1');
+    body.append('profile', '1');     // the dal now uses one 'profile' key for insert / update / delete
     Object.keys(payload).forEach((key) => {
       if (Array.isArray(payload[key])) payload[key].forEach((item) => body.append(key + '[]', item));
       else body.append(key, payload[key]);
@@ -493,6 +493,8 @@
     submitBtn.setAttribute('aria-busy', 'true');
     submitLabel.textContent = 'Saving…';
 
+    showLoader('Saving profile...');
+
     try {
       const result = await saveProfile(collectData());
       $('profile_id').value = result.profile_id;     // further saves update this profile instead of inserting again
@@ -502,6 +504,8 @@
       if (err.errors) applyServerErrors(err.errors);
       window.toast(err.message, 'error');
     } finally {
+      hideLoader();
+      
       submitting = false;
       submitBtn.disabled = false;
       submitBtn.removeAttribute('aria-busy');
