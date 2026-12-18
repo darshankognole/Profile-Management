@@ -19,8 +19,8 @@ $hideC = 'lg:group-data-[collapsed=true]/sb:hidden';
 <aside id="sidebar" aria-label="Main navigation"
   class="fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col bg-ink text-stone-300 transition-all duration-200 lg:translate-x-0 lg:group-data-[collapsed=true]/sb:w-[68px]">
   <div class="flex h-14 shrink-0 items-center gap-3 border-b border-white/10 px-4">
-    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-gold text-sm font-semibold text-ink">TB</span>
-    <span class="<?= $hideC ?> truncate text-[15px] font-semibold text-white">Tradebook</span>
+    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-gold text-sm font-semibold text-ink">TF</span>
+    <span class="<?= $hideC ?> truncate text-[15px] font-semibold text-white">Tradeflow</span>
     <button id="drawerClose" class="ml-auto rounded p-1 text-stone-400 hover:text-white lg:hidden" aria-label="Close menu"><?= icon('x') ?></button>
   </div>
   <nav class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-4">

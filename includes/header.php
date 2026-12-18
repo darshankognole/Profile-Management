@@ -4,6 +4,7 @@
  * (closed in includes/footer.php).  Expects: $pageTitle, optional $crumb.
  */
 $crumb = $crumb ?? 'Masters';
+$pageTitle = $pageTitle ?? '';
 ?>
 <div class="flex min-h-full flex-col transition-[padding] duration-200 lg:pl-64 lg:group-data-[collapsed=true]/sb:pl-[68px]">
   <header class="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-stone-200 bg-white px-4 sm:px-6">
@@ -21,7 +22,7 @@ $crumb = $crumb ?? 'Masters';
         <span class="hidden text-left leading-tight sm:block"><span class="block text-[13px] font-medium text-stone-900">Amit Kale</span><span class="block text-xs text-stone-500">Administrator</span></span>
       </button>
       <div id="userMenu" class="absolute right-0 top-full z-30 mt-2 hidden w-56 rounded-md border border-stone-200 bg-white py-1 shadow-lg" role="menu">
-        <div class="border-b border-stone-100 px-4 py-2.5"><p class="text-sm font-medium text-stone-900">Amit Kale</p><p class="truncate text-xs text-stone-500">amit.kale@tradebook.in</p></div>
+        <div class="border-b border-stone-100 px-4 py-2.5"><p class="text-sm font-medium text-stone-900">Amit Kale</p><p class="truncate text-xs text-stone-500">amit.kale@tradeflow.in</p></div>
         <a href="#" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50" role="menuitem"><?= icon('user', 'h-4 w-4') ?>My account</a>
         <a href="#" class="flex items-center gap-2.5 px-4 py-2 text-sm text-stone-700 hover:bg-stone-50" role="menuitem"><?= icon('logout', 'h-4 w-4') ?>Sign out</a>
       </div>

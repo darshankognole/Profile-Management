@@ -4,14 +4,14 @@
  * Expects (optional) before include:  $pageTitle, $extraHead (extra <link>/<script> tags)
  */
 require_once __DIR__ . '/components.php';
-$pageTitle = $pageTitle ?? 'Tradebook';
+$pageTitle = $pageTitle ?? 'Tradeflow';
 ?>
 <!DOCTYPE html>
 <html lang="en" class="group/sb h-full" data-collapsed="false">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= e($pageTitle) ?> · Tradebook</title>
+  <title><?= e($pageTitle) ?> · Tradeflow</title>
   <script>try{if(localStorage.getItem('sb')==='1')document.documentElement.dataset.collapsed='true'}catch(e){}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

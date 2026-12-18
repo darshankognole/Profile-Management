@@ -87,6 +87,10 @@ function clearCallResults($con)
 // existing contacts are updated one by one (mode 2), extra new ones inserted (mode 1), removed ones deleted (mode 3)
 function saveProfileContacts($con, $profile_id, $contact_type, $contact_list, $yid, $add_user_id, $add_user_date)
 {
+    if ((int)$profile_id <= 0) {
+		throw new Exception('contacts not saved: invalid profile_id ' . (int)$profile_id);
+	}
+
 	$profile_id = (int)$profile_id;
 	$contact_type_escaped = mysqli_real_escape_string($con, $contact_type);
 	$existing_profile_pert_ids = array();
@@ -674,8 +678,14 @@ if (isset($_POST['profile'])) {
 			$profile_id_result = mysqli_query($con, "SELECT @p_profile_id");
 			$profile_id_row = mysqli_fetch_assoc($profile_id_result);
 			$saved_profile_id = (int)$profile_id_row['@p_profile_id'];
-			if ($saved_profile_id == 0) {
-				throw new Exception('profile sp did not return a profile_id');
+			if ($saved_profile_id <= 0) {
+				// the profile sp returns -1 (or 0) when it could not save: roll back and report, do not save contacts
+				mysqli_rollback($con);
+				$is_transaction_started = false;
+				error_log('profile sp returned ' . $saved_profile_id . ' for call: ' . $profile_call);
+				echo json_encode(array('success' => false, 'message' => 'Profile could not be saved. Check for duplicate name, PAN, GST or contact details.'));
+				mysqli_close($con);
+				exit;
 			}
 
 			saveProfileContacts($con, $saved_profile_id, 'mobile', $mobile_list, $yid, $add_user_id, $add_user_date);
