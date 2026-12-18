@@ -7,8 +7,8 @@
 $pageTitle = 'Sign in';
 require __DIR__ . '/includes/head.php';
 ?>
+<div>
 <main class="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-
   <!-- Brand panel (laptop and larger) -->
   <section class="relative hidden items-center overflow-hidden bg-ink p-12 text-stone-300 lg:flex xl:p-16" aria-hidden="true">
     <!-- ledger-line texture, Tailwind arbitrary values (no custom CSS) -->
@@ -36,10 +36,10 @@ require __DIR__ . '/includes/head.php';
         <h1 class="text-xl font-semibold text-stone-900 sm:text-2xl">Sign in</h1>
         <p class="mt-1 text-sm text-stone-500">Enter your details to open your books.</p>
 
-        <form method="post" action="login.php" novalidate class="mt-6 space-y-4">
+        <form id="loginForm" method="post" action="login.php" novalidate class="mt-6 space-y-4">
           <?php
-          field('Email or mobile number', 'username', ['rule' => 'name', 'placeholder' => 'you@company.in', 'autocomplete' => 'username', 'maxlength' => 254]);
-          field('Password', 'password', ['type' => 'password', 'rule' => 'password', 'placeholder' => 'Enter your password', 'autocomplete' => 'current-password', 'maxlength' => 100]);
+            field('Username', 'username', ['placeholder' => 'Enter your username','autocomplete' => 'username','maxlength' => 50 ]);
+            field('Password', 'password', ['type' => 'password', 'rule' => 'password', 'placeholder' => 'Enter your password', 'autocomplete' => 'current-password', 'maxlength' => 100]);
           ?>
 
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -57,6 +57,7 @@ require __DIR__ . '/includes/head.php';
       </div>
     </div>
   </section>
-</main>
-</body>
-</html>
+<?php
+$extraFoot = '<script src="js/login.js"></script>';
+require __DIR__ . '/includes/footer.php';
+?>

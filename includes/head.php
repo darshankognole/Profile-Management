@@ -3,6 +3,12 @@
  * includes/head.php — <head> + opening <body>.
  * Expects (optional) before include:  $pageTitle, $extraHead (extra <link>/<script> tags)
  */
+
+// Start or resume the logged-in user's session.
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 require_once __DIR__ . '/components.php';
 $pageTitle = $pageTitle ?? 'Tradeflow';
 ?>
